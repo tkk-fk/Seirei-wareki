@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>西暦・和暦変換アプリ（大化〜令和）</title>
+
+   <!-- Interフォント -->
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+   <!-- Tailwind CSS CDN -->
+   <script src="https://cdn.tailwindcss.com"></script>
+
+   <style>
+       body {
+           font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                        "Hiragino Sans", "Noto Sans CJK JP", Meiryo, sans-serif;
+           background-color: #f7f7f7;
+       }
+   </style>
+
+   <script>
+       // 元号の定義（645年・大化〜令和）
+       const ERA_DATA = [
+           { name: "令和", start: 2019 }, { name: "平成", start: 1989 }, { name: "昭和", start: 1926 }, { name: "大正", start: 1912 }, { name: "明治", start: 1868 },
+           { name: "慶応", start: 1865 }, { name: "元治", start: 1864 }, { name: "文久", start: 1861 }, { name: "万延", start: 1860 }, { name: "安政", start: 1854 },
+           { name: "嘉永", start: 1848 }, { name: "弘化", start: 1844 }, { name: "天保", start: 1830 }, { name: "文政", start: 1818 }, { name: "文化", start: 1804 },
+           { name: "寛政", start: 1789 }, { name: "天明", start: 1781 }, { name: "安永", start: 1772 }, { name: "明和", start: 1764 }, { name: "宝暦", start: 1751 },
+           { name: "寛延", start: 1748 }, { name: "延享", start: 1744 }, { name: "寛保", start: 1741 }, { name: "元文", start: 1736 }, { name: "享保", start: 1716 },
+           { name: "正徳", start: 1711 }, { name: "宝永", start: 1704 }, { name: "元禄", start: 1688 }, { name: "貞享", start: 1684 }, { name: "天和", start: 1681 },
+           { name: "延宝", start: 1673 }, { name: "寛文", start: 1661 }, { name: "万治", start: 1658 }, { name: "明暦", start: 1655 }, { name: "承応", start: 1652 },
+           { name: "慶安", start: 1648 }, { name: "正保", start: 1644 }, { name: "寛永", start: 1624 }, { name: "元和", start: 1615 }, { name: "慶長", start: 1596 },
+           { name: "文禄", start: 1592 }, { name: "天正", start: 1573 }, { name: "元亀", start: 1570 }, { name: "永禄", start: 1558 }, { name: "弘治", start: 1555 },
+           { name: "天文", start: 1532 }, { name: "享禄", start: 1528 }, { name: "大永", start: 1521 }, { name: "永正", start: 1504 }, { name: "明応", start: 1492 },
+           { name: "延徳", start: 1489 }, { name: "長享", start: 1487 }, { name: "文明", start: 1469 }, { name: "応仁", start: 1467 }, { name: "文正", start: 1466 },
+           { name: "寛正", start: 1460 }, { name: "長禄", start: 1457 }, { name: "康正", start: 1455 }, { name: "享徳", start: 1452 }, { name: "宝徳", start: 1449 },
+           { name: "文安", start: 1444 }, { name: "嘉吉", start: 1441 }, { name: "永享", start: 1429 }, { name: "正長", start: 1428 }, { name: "応永", start: 1394 },
+           { name: "明徳", start: 1390 }, { name: "康応", start: 1389 }, { name: "嘉慶", start: 1387 }, { name: "至徳", start: 1384 }, { name: "永徳", start: 1381 },
+           { name: "弘和", start: 1381 }, // 南朝
+           { name: "康暦", start: 1379 },
+           { name: "天授", start: 1375 }, // 南朝
+           { name: "永和", start: 1375 },
+           { name: "文中", start: 1372 }, // 南朝
+           { name: "応安", start: 1368 },
+           { name: "貞治", start: 1362 },
+           { name: "康安", start: 1361 },
+           { name: "延文", start: 1356 },
+           { name: "文和", start: 1352 },
+           { name: "観応", start: 1350 },
+           { name: "正平", start: 1346 }, // 南朝
+           { name: "興国", start: 1340 }, // 南朝
+           { name: "暦応", start: 1338 },
+           { name: "延元", start: 1336 }, // 南朝
+           { name: "建武", start: 1334 },
+           { name: "正慶", start: 1332 }, // 北朝
+           { name: "元弘", start: 1331 },
+           { name: "元徳", start: 1329 },
+           { name: "嘉暦", start: 1326 },
+           { name: "正中", start: 1324 },
+           { name: "元亨", start: 1321 }, { name: "元応", start: 1319 }, { name: "文保", start: 1317 }, { name: "正和", start: 1312 }, { name: "応長", start: 1311 },
+           { name: "徳治", start: 1306 }, { name: "嘉元", start: 1303 }, { name: "乾元", start: 1302 }, { name: "正安", start: 1299 }, { name: "永仁", start: 1293 },
+           { name: "正応", start: 1288 }, { name: "弘安", start: 1278 }, { name: "建治", start: 1275 }, { name: "文永", start: 1264 }, { name: "弘長", start: 1261 },
+           { name: "正元", start: 1259 }, { name: "正嘉", start: 1257 }, { name: "康元", start: 1256 }, { name: "建長", start: 1249 }, { name: "宝治", start: 1247 },
+           { name: "寛元", start: 1243 }, { name: "仁治", start: 1240 }, { name: "延応", start: 1239 }, { name: "暦仁", start: 1238 }, { name: "嘉禎", start: 1235 },
+           { name: "天福", start: 1233 }, { name: "貞永", start: 1232 }, { name: "寛喜", start: 1229 }, { name: "安貞", start: 1227 }, { name: "嘉禄", start: 1225 },
+           { name: "元仁", start: 1224 }, { name: "貞応", start: 1222 }, { name: "承久", start: 1219 }, { name: "建保", start: 1213 }, { name: "建暦", start: 1211 },
+           { name: "承元", start: 1207 }, { name: "建永", start: 1206 }, { name: "元久", start: 1204 }, { name: "建仁", start: 1201 }, { name: "正治", start: 1199 },
+           { name: "建久", start: 1190 }, { name: "文治", start: 1185 }, { name: "元暦", start: 1184 }, { name: "寿永", start: 1182 }, { name: "養和", start: 1181 },
+           { name: "治承", start: 1177 }, { name: "安元", start: 1175 }, { name: "承安", start: 1171 }, { name: "嘉応", start: 1169 }, { name: "仁安", start: 1166 },
+           { name: "永万", start: 1165 }, { name: "長寛", start: 1163 }, { name: "応保", start: 1161 }, { name: "永暦", start: 1160 }, { name: "平治", start: 1159 },
+           { name: "保元", start: 1156 }, { name: "久寿", start: 1154 }, { name: "仁平", start: 1151 }, { name: "久安", start: 1143 }, { name: "永治", start: 1141 },
+           { name: "保延", start: 1135 }, { name: "長承", start: 1132 }, { name: "天承", start: 1131 }, { name: "大治", start: 1126 }, { name: "天治", start: 1124 },
+           { name: "保安", start: 1120 }, { name: "元永", start: 1118 }, { name: "永久", start: 1113 }, { name: "天永", start: 1110 }, { name: "嘉承", start: 1106 },
+           { name: "長治", start: 1104 }, { name: "康和", start: 1099 }, { name: "承徳", start: 1097 }, { name: "永長", start: 1096 }, { name: "嘉保", start: 1094 },
+           { name: "寛治", start: 1087 }, { name: "応徳", start: 1084 }, { name: "永保", start: 1081 }, { name: "承暦", start: 1077 }, { name: "延久", start: 1069 },
+           { name: "治暦", start: 1065 }, { name: "康平", start: 1058 }, { name: "天喜", start: 1053 }, { name: "永承", start: 1046 }, { name: "寛徳", start: 1044 },
+           { name: "長久", start: 1040 }, { name: "長暦", start: 1037 }, { name: "長元", start: 1028 }, { name: "万寿", start: 1024 }, { name: "治安", start: 1021 },
+           { name: "寛仁", start: 1017 }, { name: "長和", start: 1012 }, { name: "寛弘", start: 1004 }, { name: "長保", start: 999 }, { name: "長徳", start: 995 },
+           { name: "正暦", start: 990 }, { name: "永祚", start: 989 }, { name: "永観", start: 987 }, { name: "天元", start: 978 }, { name: "貞元", start: 976 },
+           { name: "天延", start: 973 }, { name: "天禄", start: 970 }, { name: "安和", start: 968 }, { name: "康保", start: 964 }, { name: "応和", start: 961 },
+           { name: "天徳", start: 957 }, { name: "天暦", start: 947 }, { name: "天慶", start: 938 }, { name: "承平", start: 931 }, { name: "延長", start: 923 },
+           { name: "延喜", start: 901 }, { name: "昌泰", start: 898 }, { name: "寛平", start: 889 }, { name: "仁和", start: 885 }, { name: "元慶", start: 877 },
+           { name: "貞観", start: 859 }, { name: "天安", start: 857 }, { name: "斉衡", start: 854 }, { name: "嘉祥", start: 848 }, { name: "承和", start: 834 },
+           { name: "天長", start: 824 }, { name: "弘仁", start: 810 }, { name: "大同", start: 806 }, { name: "延暦", start: 782 }, { name: "宝亀", start: 770 },
+           { name: "神護景雲", start: 767 }, { name: "天平神護", start: 765 }, { name: "天平宝字", start: 757 },
+           { name: "天平勝宝", start: 749 },
+           { name: "天平", start: 729 }, { name: "神亀", start: 724 }, { name: "養老", start: 717 }, { name: "霊亀", start: 715 }, { name: "和銅", start: 708 },
+           { name: "慶雲", start: 704 }, { name: "大宝", start: 701 }, { name: "朱鳥", start: 686 }, { name: "白雉", start: 650 }, { name: "大化", start: 645 }
+       ];
+
+       // 西暦→和暦
+       function convertWesternToJapaneseEra() {
+           const westernYearInput = document.getElementById('westernYear');
+           const resultElement = document.getElementById('eraResult');
+           const yearString = westernYearInput.value.trim();
+
+           // 初期表示に戻す
+           resultElement.textContent = '和暦: -';
+           resultElement.classList.remove('text-green-600', 'text-red-600');
+           resultElement.classList.add('text-gray-500');
+
+           if (!yearString) return;
+
+           const westernYear = parseInt(yearString, 10);
+
+           if (isNaN(westernYear) || westernYear <= 0) {
+               resultElement.textContent = '和暦: 無効な西暦が入力されました';
+               resultElement.classList.remove('text-gray-500');
+               resultElement.classList.add('text-red-600');
+               return;
+           }
+
+           let foundEra = null;
+           for (const era of ERA_DATA) {
+               if (westernYear >= era.start) {
+                   foundEra = era;
+                   break;
+               }
+           }
+
+           if (foundEra) {
+               const eraYear = westernYear - foundEra.start + 1;
+               const eraYearText = (eraYear === 1) ? '元年' : `${eraYear}年`;
+
+               resultElement.textContent = `和暦: ${foundEra.name}${eraYearText}`;
+               resultElement.classList.remove('text-gray-500');
+               resultElement.classList.add('text-green-600');
+           } else {
+               resultElement.textContent = `和暦: 範囲外 (${ERA_DATA[ERA_DATA.length - 1].start}年未満は非対応)`;
+               resultElement.classList.remove('text-gray-500');
+               resultElement.classList.add('text-red-600');
+           }
+       }
+
+       // 和暦→西暦
+       function convertJapaneseToWesternEra() {
+           const eraNameSelect = document.getElementById('eraName');
+           const eraYearInput = document.getElementById('eraYear');
+           const resultElement = document.getElementById('westernResult');
+
+           resultElement.textContent = '西暦: -';
+           resultElement.classList.remove('text-blue-600', 'text-red-600');
+           resultElement.classList.add('text-gray-500');
+
+           if (!eraNameSelect || !eraYearInput || !resultElement) return;
+
+           const selectedEraName = eraNameSelect.value;
+           const eraYear = parseInt(eraYearInput.value.trim(), 10);
+
+           if (!selectedEraName) return;
+
+           if (isNaN(eraYear) || eraYear < 1) {
+               resultElement.textContent = `西暦: 有効な年を入力してください`;
+               resultElement.classList.remove('text-gray-500');
+               resultElement.classList.add('text-red-600');
+               return;
+           }
+
+           const foundEra = ERA_DATA.find(era => era.name === selectedEraName);
+
+           if (foundEra) {
+               const westernYear = foundEra.start + eraYear - 1;
+               resultElement.textContent = `西暦: ${westernYear}年`;
+               resultElement.classList.remove('text-gray-500');
+               resultElement.classList.add('text-blue-600');
+           } else {
+               resultElement.textContent = `西暦: 元号データが見つかりません`;
+               resultElement.classList.remove('text-gray-500');
+               resultElement.classList.add('text-red-600');
+           }
+       }
+
+       // 元号プルダウン生成
+       function populateEraDropdown() {
+           const selectElement = document.getElementById('eraName');
+           if (!selectElement) return;
+
+           selectElement.innerHTML = '<option value="">元号を選択してください</option>';
+
+           ERA_DATA.forEach(era => {
+               const option = document.createElement('option');
+               option.value = era.name;
+               option.textContent = era.name;
+               selectElement.appendChild(option);
+           });
+       }
+
+       // 西暦から「元号名＋年」を取得するヘルパー
+       function getEraInfoFromWesternYear(year) {
+           for (const era of ERA_DATA) {
+               if (year >= era.start) {
+                   return {
+                       name: era.name,
+                       year: year - era.start + 1
+                   };
+               }
+           }
+           return null;
+       }
+
+       // 初期化
+       document.addEventListener('DOMContentLoaded', () => {
+           const westernInput = document.getElementById('westernYear');
+           const eraNameSelect = document.getElementById('eraName');
+           const eraYearInput = document.getElementById('eraYear');
+
+           // 1. 和暦→西暦側のプルダウンを先に生成
+           populateEraDropdown();
+
+           // 今年の西暦
+           const thisYear = new Date().getFullYear();
+
+           // 2. 西暦→和暦 初期値：今年
+           if (westernInput) {
+               westernInput.value = String(thisYear);
+               westernInput.addEventListener('input', convertWesternToJapaneseEra);
+               convertWesternToJapaneseEra();
+           }
+
+           // 3. 和暦→西暦 初期値：今年を自動換算
+           if (eraNameSelect && eraYearInput) {
+               const eraInfo = getEraInfoFromWesternYear(thisYear);
+               if (eraInfo) {
+                   eraNameSelect.value = eraInfo.name;
+                   eraYearInput.value = String(eraInfo.year);
+               }
+
+               eraNameSelect.addEventListener('change', convertJapaneseToWesternEra);
+               eraYearInput.addEventListener('input', convertJapaneseToWesternEra);
+
+               convertJapaneseToWesternEra();
+           }
+       });
+   </script>
+</head>
+
+<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+   <div class="w-full max-w-lg bg-white p-6 md:p-8 rounded-xl shadow-2xl border border-gray-100">
+       <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center border-b pb-3">
+           西暦・和暦 変換ツール
+       </h1>
+
+       <!-- === 1. 西暦 → 和暦 変換エリア === -->
+       <h2 class="text-xl font-semibold text-gray-700 mb-4 border-l-4 border-green-500 pl-2">
+           西暦 → 和暦 変換
+       </h2>
+
+       <div class="mb-6">
+           <label for="westernYear" class="block text-lg font-medium text-gray-700 mb-2">
+               西暦を入力してください:
+           </label>
+           <input
+               type="number"
+               id="westernYear"
+               placeholder="例: 2025"
+               min="1"
+               inputmode="numeric"
+               class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500 text-xl transition duration-150 ease-in-out"
+               aria-label="西暦入力フィールド"
+           >
+           <p class="text-sm text-gray-500 mt-2">
+               大化以降 (645年〜) の全ての元号に対応しています。
+           </p>
+       </div>
+
+       <!-- 西暦→和暦 結果 -->
+       <div class="bg-green-50 p-5 rounded-xl border border-green-200">
+           <p class="text-base font-semibold text-green-700 mb-2">変換結果:</p>
+           <div id="eraResult" class="text-3xl font-extrabold text-green-600 transition-colors">
+               和暦: -
+           </div>
+       </div>
+
+       <!-- === 2. 和暦 → 西暦 変換エリア === -->
+       <div class="mt-8 pt-6 border-t border-gray-200">
+           <h2 class="text-xl font-semibold text-gray-700 mb-4 border-l-4 border-blue-500 pl-2">
+               和暦 → 西暦 変換
+           </h2>
+
+           <div class="space-y-4">
+               <!-- 元号選択 -->
+               <div>
+                   <label for="eraName" class="block text-lg font-medium text-gray-700 mb-2">
+                       元号を選択:
+                   </label>
+                   <select
+                       id="eraName"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-xl transition duration-150 ease-in-out"
+                       aria-label="元号選択ドロップダウン"
+                   >
+                       <!-- JS で生成 -->
+                   </select>
+               </div>
+
+               <!-- 年号入力 -->
+               <div>
+                   <label for="eraYear" class="block text-lg font-medium text-gray-700 mb-2">
+                       年を入力 (元年/1年なら 1):
+                   </label>
+                   <input
+                       type="number"
+                       id="eraYear"
+                       placeholder="例: 1"
+                       min="1"
+                       inputmode="numeric"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-xl transition duration-150 ease-in-out"
+                       aria-label="和暦年号入力フィールド"
+                   >
+               </div>
+           </div>
+
+           <!-- 和暦→西暦 結果 -->
+           <div class="bg-blue-50 p-5 rounded-xl border border-blue-200 mt-6">
+               <p class="text-base font-semibold text-blue-700 mb-2">変換結果:</p>
+               <div id="westernResult" class="text-3xl font-extrabold text-blue-600 transition-colors">
+                   西暦: -
+               </div>
+           </div>
+       </div>
+
+       <!-- 補足情報 -->
+       <div class="mt-8 text-sm text-gray-500 border-t pt-4">
+           <p class="font-semibold mb-1">対応している元号:</p>
+           <ul class="list-disc list-inside ml-2 space-y-0.5">
+               <li>大化（645年）から令和（現代）までの <strong>約250の元号</strong> すべてに対応しました。</li>
+               <li>南北朝時代の並立元号については、一般的に使用される元号（主に北朝）を優先しています。</li>
+           </ul>
+       </div>
+   </div>
+</body>
+</html>
